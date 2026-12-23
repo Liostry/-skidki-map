@@ -1,4 +1,9 @@
 .facetBar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.kindBar{display:flex;flex-wrap:wrap;align-items:center;gap:7px;overflow:hidden;padding:4px 1px 9px;scrollbar-width:thin}
+.kindChoice{flex:none;white-space:nowrap;padding:10px 13px;border-radius:12px;font-weight:650}
+.kindMore{padding:9px 13px;border-radius:12px;font-weight:650}
+.kindChoice.selected{background:#12352f;border-color:#50edaf;color:#50edaf}
+.facetBtn[data-facet=kind]{display:none}
 .facetBtn{position:relative;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:7px 17px 7px 8px;font-size:13px;border-radius:7px}
 .facetBtn:after{content:'';position:absolute;right:9px;top:40%;border:solid currentColor;border-width:0 1px 1px 0;width:5px;height:5px;transform:rotate(45deg)}
 .facetBtn[aria-expanded=true],.facetBtn.hasValue{background:#12352f;border-color:#3c947c;color:var(--mint)}

@@ -66,7 +66,7 @@
     const panel=document.querySelector('#panel');
     document.querySelector('#panelHandle').onclick=()=>{const closing=panel.classList.contains('open');panel.classList.toggle('open');if(closing){panel.classList.remove('show-filters');document.querySelector('#tabList').click()}document.querySelector('#panelHandle').setAttribute('aria-expanded',panel.classList.contains('open'))};
     document.querySelector('#tabList').onclick=()=>{panel.classList.remove('show-filters');document.querySelector('#tabList').classList.add('active');document.querySelector('#tabList').setAttribute('aria-selected','true');document.querySelector('#tabFilters').classList.remove('active');document.querySelector('#tabFilters').setAttribute('aria-selected','false')};
-    document.querySelector('#tabFilters').onclick=()=>{panel.classList.add('open','show-filters');document.querySelector('#advanced').open=true;document.querySelector('#panelHandle').setAttribute('aria-expanded','true');document.querySelector('#tabFilters').classList.add('active');document.querySelector('#tabFilters').setAttribute('aria-selected','true');document.querySelector('#tabList').classList.remove('active');document.querySelector('#tabList').setAttribute('aria-selected','false')};
+    document.querySelector('#tabFilters').onclick=()=>{panel.classList.add('open','show-filters');document.querySelector('#panelHandle').setAttribute('aria-expanded','true');document.querySelector('#tabFilters').classList.add('active');document.querySelector('#tabFilters').setAttribute('aria-selected','true');document.querySelector('#tabList').classList.remove('active');document.querySelector('#tabList').setAttribute('aria-selected','false')};
   </script>
 </body>
 </html>

@@ -166,7 +166,6 @@ function initDesktop(){
   filterToggle.setAttribute('aria-controls','advanced');
   filterToggle.setAttribute('aria-expanded','false');
   $('#nets').after(advanced);
-  initCatalog();
   const reset=part($('#bboxLabel').parentNode,'button','', 'Сбросить');
   reset.id='resetAll';
   $('#bboxLabel').after(reset);

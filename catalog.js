@@ -4,14 +4,18 @@ const unknown='Не определено';
 let facetData={},activeFacet=null;
 const kindHue={'Вино':338,'Игристое вино':47,'Виски':27,'Водка':202,'Коньяк':15,'Пиво':40,'Пивной напиток':76,'Сидр':101,'Джин':176,'Ликёр':283,'Ром':6,'Настойка':310,'Медовуха':56,'Коктейль':255,'Бренди':22,'Аперитив':351,'Другой напиток':224,'Спиртной напиток':187,'Текила':146,'Бальзам':124,'Портвейн':329,'Кальвадос':85,'Соджу':163,'Чача':240,'Пуаре':114,'Вермут':298,'Херес':32,'Граппа':264,'Плодовая продукция':132,'Винный напиток':318,'Самбука':192,'Арманьяк':10,'Набор':213};
 function initCatalog(){
+  const kindBar=part(form,'div','kindBar');
+  queryWrap.after(kindBar);
   const bar=part(form,'div','facetBar');
-  $('#nets').after(bar);
+  $('#advanced').append(bar);
   for(const [key,name] of Object.entries(facetNames)){
     const b=part(bar,'button','facetBtn',name);
     b.type='button'; b.dataset.facet=key;
     b.setAttribute('aria-expanded','false');
     b.onclick=()=>openFacet(key);
   }
+  document.querySelector('[data-facet=kind]').classList.add('kindMain');
+  $('#advanced').querySelector('summary').textContent='Другие фильтры';
   const popup=part(document.body,'section','facetPopup');
   popup.hidden=true;
   popup.innerHTML='<header><b></b><button aria-label="Закрыть">×</button></header><input type="search" aria-label="Поиск по значениям"><div class="facetOptions"></div><footer><button>Очистить</button><button>Готово</button></footer><small>Числа — предложения. Значения определены по названию товара и могут быть неточными.</small>';
@@ -69,7 +73,29 @@ function updateFacets(data){
     button.title=name+(set.size?' — '+[...set].join(', '):'');
     button.disabled=!data;
   }
+  renderKinds();
   if(activeFacet)renderOptions();
+}
+function renderKinds(){
+  const host=$('.kindBar');
+  if(!host)return;
+  const counts=facetData.kind||{},set=chosenFacets.kind;
+  const all=Object.keys(counts).filter(v=>v!==unknown).sort((a,b)=>Number(set.has(b))-Number(set.has(a))||(counts[b]||0)-(counts[a]||0));
+  const desktop=matchMedia('(min-width:701px)').matches;
+  const expanded=host.classList.contains('expanded');
+  const values=desktop&&!expanded?all.filter((v,i)=>i<8||set.has(v)):all;
+  const scroll=host.scrollLeft;
+  host.replaceChildren();
+  for(const value of values){
+    const b=part(host,'button','kindChoice'+(set.has(value)?' selected':''),value+' · '+money(counts[value]||0));
+    b.type='button';b.setAttribute('aria-pressed',String(set.has(value)));
+    b.onclick=()=>{set.has(value)?set.delete(value):set.add(value);applyFacets()};
+  }
+  if(desktop&&all.length>8){
+    const more=part(host,'button','kindMore',expanded?'Свернуть':'Ещё');
+    more.type='button';more.onclick=()=>{host.classList.toggle('expanded');renderKinds()};
+  }
+  host.scrollLeft=scroll;
 }
 function renderOptions(){
   const host=$('.facetOptions'),key=activeFacet;

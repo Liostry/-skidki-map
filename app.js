@@ -253,7 +253,7 @@ async function load(initial = false) {
   if (!response.ok) { let message = `Ошибка ${response.status}`; try { message = (await response.json()).error || message; } catch {} document.querySelector('#error').textContent = message; return; }
   document.querySelector('#error').textContent = '';
   shops = data.shops;
-  if(desktop)updateFacets(data.facets);
+  updateFacets(data.facets);
   if (desktop) results.scrollTop = 0;
   currentRunId = data.run_id;
   currentSnapshotAt = data.snapshot_at;
@@ -315,6 +315,7 @@ query.addEventListener('keydown', event => { if (event.key === 'Enter') { event.
 let queryTimer;
 query.oninput = () => { clearTimeout(queryTimer); clear.hidden = !query.value; queryTimer = setTimeout(() => load().catch(error => { if (error.name !== 'AbortError') document.querySelector('#error').textContent = error.message; }), 320); };
 form.addEventListener('submit', () => clearTimeout(queryTimer));
+initCatalog();
 if (desktop) initDesktop();
 if(!cityMode)load(true).catch(error => { document.querySelector('#error').textContent = error.message; });
 
