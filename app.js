@@ -16,7 +16,7 @@ if(map){
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
 }
-try { if (map) map.addControl(new maplibregl.NavigationControl({showCompass: !desktop}),desktop?'bottom-right':'top-right'); }
+try { if (map && desktop) map.addControl(new maplibregl.NavigationControl({showCompass: false}),'bottom-right'); }
 catch (error) { map = null; window.__map = null; const host = document.querySelector('#map'); host.replaceChildren(); host.classList.add('map-unavailable'); host.textContent = 'Карта недоступна (нет связи с библиотекой или WebGL). Список работает'; }
 
 let shops = [];
@@ -27,6 +27,9 @@ function renderPrices() {
   priceMarkers = [];
   if (!map || desktop || !map.getSource('shops')) return;
   const canvas = map.getCanvas();
+  const kindBar = document.querySelector('.kindBar');
+  const mapTop = map.getContainer().getBoundingClientRect().top;
+  const priceTop = kindBar ? kindBar.getBoundingClientRect().bottom - mapTop + 4 : 130;
   const occupied = [], seen = new Set();
   const candidates = shops.filter(shop => shop.min_price != null && shop.lat != null && shop.lon != null && (shop.pending || (shop.loaded && shop.offer_count) || (!shop.loaded && document.querySelector('#unloaded').checked)))
     .sort((a, b) => Number(String(b.id) === selected) - Number(String(a.id) === selected) || Number(a.min_price) - Number(b.min_price));
@@ -43,7 +46,7 @@ function renderPrices() {
     const marker = new maplibregl.Marker({element:el, anchor:'bottom', offset:[0,-8]}).setLngLat([Number(shop.lon), Number(shop.lat)]).addTo(map);
     const width = el.offsetWidth, height = el.offsetHeight;
     const rect = {left:point.x-width/2, right:point.x+width/2, top:point.y-8-height, bottom:point.y-8};
-    if (rect.left < 0 || rect.right > canvas.clientWidth || rect.top < 130 || rect.bottom > canvas.clientHeight - 90) { marker.remove(); continue; }
+    if (rect.left < 0 || rect.right > canvas.clientWidth || rect.top < priceTop || rect.bottom > canvas.clientHeight - 90) { marker.remove(); continue; }
     if (occupied.some(other => rect.left < other.right && rect.right > other.left && rect.top < other.bottom && rect.bottom > other.top)) { marker.remove(); continue; }
     occupied.push(rect); seen.add(id); priceMarkers.push(marker);
     if (priceMarkers.length === 8) break;
@@ -105,7 +108,6 @@ async function openShop(shop) {
   selected = String(shop.id);
   render();
   if (desktop) focusStore(shop);
-  else if (map && shop.min_price != null) new maplibregl.Popup({ closeButton: false }).setLngLat([Number(shop.lon), Number(shop.lat)]).setText(`от ${shop.min_price} ₽`).addTo(map);
   const params = new URLSearchParams(new FormData(form));
   if(cityMode)return show(localCard(shop));
   const response = await AlcoData.request('/api/shops/' + encodeURIComponent(shop.id) + '?' + params);
@@ -119,12 +121,11 @@ document.querySelector('#close').onclick = () => document.querySelector('#card')
 function selectShop(shop, openOnRepeat = true) {
   if (desktop) return openShop(shop).catch(error=>alert(error));
   const id = String(shop.id);
-  const repeat = selected === id;
   selected = id;
   render();
   const row = results.querySelector(`[data-shop-id="${CSS.escape(id)}"]`);
   if (row) row.scrollIntoView({ block: 'nearest' });
-  if (repeat && openOnRepeat) openShop(shop).catch(error => alert(error));
+  if (openOnRepeat) openShop(shop).catch(error => alert(error));
 }
 
 function render() {
@@ -213,11 +214,17 @@ if (map) map.on('click', event => {
   const features = map.queryRenderedFeatures([[event.point.x - 6, event.point.y - 6], [event.point.x + 6, event.point.y + 6]], { layers: ['shops'] });
   const ids = [...new Set(features.map(feature => feature.properties.id))];
   const candidates = ids.map(id => shops.find(shop => String(shop.id) === id)).filter(Boolean);
+  if (candidates.length > 1 && map.getZoom() < 15) {
+    const nearest = candidates.map(shop => ({shop, point: map.project([Number(shop.lon), Number(shop.lat)])}))
+      .sort((a,b) => Math.hypot(a.point.x-event.point.x,a.point.y-event.point.y)-Math.hypot(b.point.x-event.point.x,b.point.y-event.point.y))[0];
+    if (nearest) { selectShop(nearest.shop); return; }
+  }
   if (candidates.length === 1) { selectShop(candidates[0]); return; }
   if (candidates.length > 1) {
     const menu = document.createElement('div');
     for (const shop of candidates) {
       const button = document.createElement('button');
+      button.style.minHeight = '44px'; button.style.fontSize = '15px';
       button.textContent = `${names[shop.chain] || shop.chain || 'Сеть не указана'} · ${shop.address || shop.hint || shop.id}`;
       button.onclick = () => { popup.remove(); selectShop(shop); };
       menu.append(button, document.createElement('br'));
@@ -291,8 +298,10 @@ function renderChips(params) {
   for (const [key,value] of params) {
     if(desktop && (['bbox','chain','sort','q'].includes(key)||Object.hasOwn(facetNames,key))) continue;
     const chip=document.createElement('span'); chip.className='chip';
+    if (facetNames[key]) chip.dataset.facetName = facetNames[key];
     const title=key==='chain' ? (names[value]||value) : `${labels[key]||key}: ${key==='sort'?({min_price:'минимальная цена',price_per_liter:'цена за литр',max_discount:'скидка'}[value]||value):value}`;
     chip.append(document.createTextNode(title+' ')); const remove=document.createElement('button'); remove.type='button'; remove.textContent='×'; remove.setAttribute('aria-label','Снять фильтр '+title);
+    if (facetNames[key]) chip.firstChild.textContent = `${facetNames[key]}: ${value} `;
     remove.onclick=()=>{ if(key==='chain'){const c=form.querySelector(`[name="chain"][value="${CSS.escape(value)}"]`);if(c)c.checked=false;} else if(key==='bbox') document.querySelector('#bboxEnabled').checked=false; else {const input=form.elements.namedItem(key);if(input)input.value='';} load().catch(e=>{if(e.name!=='AbortError')throw e;}); }; chip.append(remove);host.append(chip);
   }
 }

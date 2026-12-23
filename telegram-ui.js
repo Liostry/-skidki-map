@@ -3,6 +3,7 @@
   if (!tg) return;
   try { tg.ready(); } catch {}
   try { tg.expand(); } catch {}
+  try { tg.disableVerticalSwipes?.(); } catch {}
   try { tg.setHeaderColor('#0b131d'); tg.setBackgroundColor('#111b26'); } catch {}
   const root = document.documentElement;
   const card = document.querySelector('#card');

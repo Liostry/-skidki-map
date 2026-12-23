@@ -37,6 +37,7 @@ small{display:block;font-size:13px;color:var(--dim);margin-top:3px}
 /* ---------- 2. Карта на весь экран ---------- */
 #map,.map-unavailable{background:#111b26;color:#d7e3ef}
 .maplibregl-ctrl-top-right{top:calc(var(--tg-safe-top) + var(--top-gap) + var(--top-row) + var(--top-gap));right:calc(var(--tg-safe-right))}
+.maplibregl-ctrl-zoom{display:none!important}
 .maplibregl-ctrl-top-right .maplibregl-ctrl{margin:0 8px 0 0}
 .maplibregl-ctrl-group{background:#0a121df5;border-radius:12px;border:1px solid #374857;box-shadow:0 3px 10px #0003}
 .maplibregl-ctrl-group button{width:44px;height:44px;min-height:0;border-radius:0;background:transparent;border:0}
@@ -123,7 +124,7 @@ small{display:block;font-size:13px;color:var(--dim);margin-top:3px}
 #panel.show-filters #panelHandle{position:sticky;top:0;z-index:5;background:var(--sheet)}
 
 .panel-search{position:relative;top:auto;z-index:4;padding:0;background:transparent}
-.kindBar{display:flex;flex-wrap:nowrap;gap:7px;overflow-x:auto;overscroll-behavior-x:contain;position:fixed;z-index:5;top:calc(var(--tg-safe-top) + var(--top-gap) + var(--top-row) + var(--top-gap) + 32px + 4px);left:8px;right:8px;height:60px;box-sizing:border-box;margin:0;padding:4px 1px 8px;background:#0e1823e8;border-radius:12px;scrollbar-width:none}
+.kindBar{display:flex;flex-wrap:nowrap;gap:7px;overflow-x:auto;overscroll-behavior-x:contain;position:fixed;z-index:5;top:calc(var(--tg-safe-top) + var(--top-gap) + var(--top-row) + var(--top-gap) + 32px + 10px);left:8px;right:8px;height:60px;box-sizing:border-box;margin:0;padding:4px 1px 8px;background:#0e1823e8;border-radius:12px;scrollbar-width:none}
 .kindBar::-webkit-scrollbar{display:none}
 .kindChoice{flex:none;white-space:nowrap;min-height:44px;font-size:14px;background:var(--surface);color:var(--text);border:1px solid #354658}
 .kindChoice.selected{background:#12352f;border-color:#50edaf;color:#50edaf}
