@@ -41,7 +41,7 @@ function renderPrices() {
     const el = document.createElement('button');
     el.type = 'button';
     el.textContent = `${shop.min_price} ₽`;
-    Object.assign(el.style, {background:'#fff', color:'#111', border:'1px solid #333', borderRadius:'6px', padding:'3px 6px', whiteSpace:'nowrap', fontSize:'12px', fontWeight:'bold', cursor:'pointer'});
+    Object.assign(el.style, {background:'#fff', color:'#111', border:'1px solid #333', borderRadius:'6px', padding:'1px 5px', minHeight:'0', height:'18px', boxSizing:'border-box', whiteSpace:'nowrap', fontSize:'10px', lineHeight:'14px', fontWeight:'bold', cursor:'pointer'});
     el.onclick = event => { event.stopPropagation(); selectShop(shop); };
     const marker = new maplibregl.Marker({element:el, anchor:'bottom', offset:[0,-8]}).setLngLat([Number(shop.lon), Number(shop.lat)]).addTo(map);
     const width = el.offsetWidth, height = el.offsetHeight;
@@ -145,7 +145,9 @@ function render() {
     const row = document.createElement('button'); row.type = 'button';
     row.className = 'result' + (String(shop.id) === selected ? ' selected' : '');
     row.dataset.shopId = String(shop.id);
-    row.textContent = `${names[shop.chain] || shop.chain || 'Сеть не указана'} · ${shop.address || shop.hint || shop.id} — от ${shop.min_price ?? '—'} ₽${shop.min_price_per_liter != null ? ` · от ${shop.min_price_per_liter} ₽/л` : ''} · ${shop.offer_count} предложений`;
+    const offer=shop.sort_offer||shop.min_offer;
+    const deal=offer?.price==null?'Цена не указана':`${offer?.name||'Товар не указан'} · ${offer?.volume_ml==null?'Объём не указан':`${offer.volume_ml} мл`} · ${offer.price} ₽${form.elements.sort.value==='price_per_liter'&&offer?.price_per_liter!=null?` · ${offer.price_per_liter} ₽/л`:''}${offer?.discount_pct?` · скидка ${offer.discount_pct}%`:''}`;
+    row.textContent = `${names[shop.chain] || shop.chain || 'Сеть не указана'} · ${shop.address || shop.hint || shop.id} — ${deal} · ${shop.offer_count} предложений`;
     formatStore(row,shop);
     row.onclick = () => openShop(shop).catch(error => alert(error));
     results.append(row);

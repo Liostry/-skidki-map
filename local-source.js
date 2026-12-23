@@ -1,8 +1,17 @@
 (() => {
-  const available = new Set(['moskva', 'aprelevka']);
+  let available = null;
+  let cityNames = null;
   const cache = new Map();
+  async function loadCities() {
+    if (available) return;
+    const r = await fetch('data/cities.json');
+    if (!r.ok) throw new Error('Ошибка загрузки списка городов: ' + r.status);
+    cityNames = await r.json();
+    available = new Set(Object.keys(cityNames));
+  }
   async function snapshot(code, onPart) {
-    if (!available.has(code)) throw new Error('Снимок города недоступен: ' + code);
+    await loadCities();
+    if (!available || !available.has(code)) throw new Error('Снимок города недоступен: ' + code);
     if (!cache.has(code)) {
       const response = await fetch('data/' + code + '.gz');
       if (!response.ok) throw new Error('Ошибка загрузки снимка: ' + response.status);
@@ -25,10 +34,8 @@
   window.cityService = true;
   window.AlcoData = {
     async getCities() {
-      const r = await fetch('data/cities.json');
-      if (!r.ok) throw new Error('Ошибка загрузки списка городов: ' + r.status);
-      const cities = await r.json();
-      return Object.entries(cities).filter(([code]) => available.has(code)).map(([code, name]) => ({code, name, lat: null, lon: null, shops: null, status: 'ready', version: null}));
+      await loadCities();
+      return Object.entries(cityNames).map(([code, name]) => ({code, name, lat: null, lon: null, shops: null, status: 'ready', version: null}));
     },
     async openCity(code) { return {state: available.has(code) ? 'ready' : 'unavailable'}; },
     async getProgress(code) {

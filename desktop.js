@@ -63,14 +63,18 @@ function formatStore(row,s){
   part(info,'strong','',names[s.chain]||s.chain||'Магазин');
   const address=shopAddress(s);
   part(info,'small','',String(address).replace(/,? Дом /i,', '));
+  const offer=s.sort_offer||s.min_offer;
+  if(offer) part(info,'small','',`${offer.volume_ml==null?'Объём не указан':`${offer.volume_ml} мл`} · ${offer.name||'Товар не указан'}`);
   const price=part(row,'span','price');
-  part(price,'strong','',s.min_price==null?'—':'от '+money(s.min_price)+' ₽');
-  part(price,'small','',s.min_price_per_liter==null?s.offer_count+' предл.':'от '+money(s.min_price_per_liter)+' ₽/л');
+  part(price,'strong','',offer?.price==null?'Цена не указана':`${money(offer.price)} ₽`);
+  if(form.elements.sort.value==='price_per_liter' && offer?.price_per_liter!=null) part(price,'small','',`${money(offer.price_per_liter)} ₽/л`);
+  if(offer?.discount_pct) part(price,'small','',`скидка ${offer.discount_pct}%`);
   row.title=address+' · Предложений: '+s.offer_count;
 }
 function orderStores(list){
   const key={min_price:'min_price',price_per_liter:'min_price_per_liter',max_discount:'max_discount'}[form.elements.sort.value];
-  if(key) list.sort((a,b)=>a[key]==null?Number(b[key]!=null):b[key]==null?-1:(a[key]-b[key])*(key==='max_discount'?-1:1));
+  const sortKey=key||'min_price';
+  list.sort((a,b)=>a[sortKey]==null?Number(b[sortKey]!=null):b[sortKey]==null?-1:(a[sortKey]-b[sortKey])*(sortKey==='max_discount'?-1:1));
   if(selected){
     const index=list.findIndex(s=>String(s.id)===selected);
     if(index>=visibleCount) list.unshift(...list.splice(index,1));

@@ -29,7 +29,7 @@ function filterIndex(data,params,index){
   const f=Object.fromEntries([...params].map(([k,v])=>[k,Number(v)]));
   for(const s of data.shops){
     if(!s.offer_count)continue;
-    let min=Infinity,unit=Infinity,best=0,n=0;
+    let min=Infinity,unit=Infinity,best=0,n=0,minOffer=null,unitOffer=null,discountOffer=null;
     for(const row of rows[s.id]||[]){
       const [id,p,d,v,a,b,l]=row;
       const misses=test[id];
@@ -43,12 +43,14 @@ function filterIndex(data,params,index){
       if(misses.length)continue;
       n++;
       if(s.matches)s.matches.push(row);
-      min=Math.min(min,p??Infinity);
-      unit=Math.min(unit,l??Infinity);
-      best=Math.max(best,d??0);
+      const offer={name:products[id]?.name||'Товар не указан',price:p,volume_ml:v??null,discount_pct:d??null,price_per_liter:l??null};
+      if(p!=null&&(p<min||(p===min&&`${offer.name}|${v??''}`<`${minOffer?.name||''}|${minOffer?.volume_ml??''}`))){min=p;minOffer=offer;}
+      if(l!=null&&l<unit){unit=l;unitOffer=offer;}
+      if((d??0)>best||(d??0)===best&&d!=null&&!discountOffer){best=d??0;discountOffer=offer;}
     }
-    s.offer_count=n;s.min_price=isFinite(min)?min:null;
+    s.offer_count=n;s.min_price=isFinite(min)?min:null;s.min_offer=minOffer;s.unit_offer=unitOffer;s.discount_offer=discountOffer;
     s.min_price_per_liter=isFinite(unit)?unit:null;s.max_discount=n?best:null;
+    s.sort_offer=params.get('sort')==='price_per_liter'?unitOffer:params.get('sort')==='max_discount'?discountOffer:minOffer;
   }
   freq.forEach((value,i)=>{
     if(!value)return;
