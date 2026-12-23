@@ -3,7 +3,7 @@ const desktop = wide.matches;
 wide.addEventListener('change', () => location.reload());
 const $ = selector => document.querySelector(selector);
 const money = v => v == null ? '—' : Number(v).toLocaleString('ru-RU',{maximumFractionDigits:2});
-const palette = {'5ka':'#ff676b',magnit:'#ff941f',lenta:'#429aff'};
+const palette = {'5ka':'#ff676b',magnit:'#ff941f',lenta:'#429aff',kb:'#36b96b'};
 function storeColor(s){
   if($('#color-mode').value==='discount') return s.max_discount==null?'#9099a8':s.max_discount>=50?'#b780ff':s.max_discount>=25?'#ffad52':'#55cc98';
   return palette[s.chain] || '#9099a8';
@@ -57,7 +57,7 @@ function part(parent,tag,cls,text){
 }
 function formatStore(row,s){
   row.replaceChildren();
-  const badge=part(row,'span','badge '+(s.chain==='5ka'?'five':s.chain),({'5ka':'5',magnit:'М',lenta:'✹'})[s.chain]||'•');
+  const badge=part(row,'span','badge '+(s.chain==='5ka'?'five':s.chain),({'5ka':'5',magnit:'М',lenta:'✹',kb:'К'})[s.chain]||'•');
   badge.setAttribute('aria-hidden','true');
   const info=part(row,'span','storeInfo');
   part(info,'strong','',names[s.chain]||s.chain||'Магазин');
@@ -153,7 +153,7 @@ function initDesktop(){
   query.placeholder='Поиск по названию товара';
   queryWrap.insertAdjacentHTML('afterbegin',icon('<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>'));
   queryWrap.insertAdjacentHTML('afterend','<div id="tools"><button type="button" data-focus="all">'+icon('<path d="M3 7h3m4 0h11M3 17h11m4 0h3"/><circle cx="8" cy="7" r="2"/><circle cx="16" cy="17" r="2"/>')+'Фильтры</button><button type="button" data-focus="min_price">Цена '+chevron+'</button><button type="button" data-focus="min_discount">Скидка '+chevron+'</button></div><div id="nets"></div>');
-  for(const key of ['5ka','magnit','lenta']){
+  for(const key of ['5ka','magnit','lenta','kb']){
     const b=part($('#nets'),'button','net',names[key]);
     b.type='button'; b.dataset.key=key; b.style.setProperty('--dot',palette[key]);
     b.onclick=()=>{

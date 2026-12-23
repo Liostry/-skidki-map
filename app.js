@@ -96,12 +96,12 @@ let currentSnapshotAt = null;
 let updateTimer = null;
 let updateKnownState = 'idle';
 let updatePreviousState = 'idle';
-const names = { '5ka': 'Пятёрочка', magnit: 'Магнит', lenta: 'Лента' };
-const colors = { '5ka': '#dc3345', magnit: '#ed8724', lenta: '#2862d0' };
+const names = { '5ka': 'Пятёрочка', magnit: 'Магнит', lenta: 'Лента', kb: 'Красное&Белое' };
+const colors = { '5ka': '#dc3345', magnit: '#ed8724', lenta: '#2862d0', kb: '#278c50' };
 
 const legend = document.createElement('div');
 legend.className = 'netLegend';
-legend.innerHTML = '<b>Сети:</b> <span style="color:#ff676b">● Пятёрочка</span> <span style="color:#ff941f">● Магнит</span> <span style="color:#429aff">● Лента</span> <span style="color:#9099a8">● Неизвестно</span><label>Окраска <select id="color-mode"><option value="chain">По сети</option><option value="discount">По скидке</option></select></label><label><input id="unloaded" type="checkbox"> Показывать незагруженные карточки</label>';
+legend.innerHTML = '<b>Сети:</b> <span style="color:#ff676b">● Пятёрочка</span> <span style="color:#ff941f">● Магнит</span> <span style="color:#429aff">● Лента</span> <span style="color:#278c50">● Красное&Белое</span> <span style="color:#9099a8">● Неизвестно</span><label>Окраска <select id="color-mode"><option value="chain">По сети</option><option value="discount">По скидке</option></select></label><label><input id="unloaded" type="checkbox"> Показывать незагруженные карточки</label>';
 document.querySelector('#counts').before(legend);
 
 function show(shop) {

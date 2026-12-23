@@ -238,7 +238,8 @@ h1,#coverage{display:none}
 .netLegend>span:nth-of-type(1),#listPane>div:has(#color-mode)>span:nth-of-type(1){color:#ff676b!important}
 .netLegend>span:nth-of-type(2),#listPane>div:has(#color-mode)>span:nth-of-type(2){color:#ff941f!important}
 .netLegend>span:nth-of-type(3),#listPane>div:has(#color-mode)>span:nth-of-type(3){color:#429aff!important}
-.netLegend>span:nth-of-type(4),#listPane>div:has(#color-mode)>span:nth-of-type(4){color:#9099a8!important}
+.netLegend>span:nth-of-type(4),#listPane>div:has(#color-mode)>span:nth-of-type(4){color:#278c50!important}
+.netLegend>span:nth-of-type(5),#listPane>div:has(#color-mode)>span:nth-of-type(5){color:#9099a8!important}
 .netLegend label,#listPane>div:has(#color-mode) label{display:inline-flex;align-items:center;gap:6px;margin:0;flex:none}
 #color-mode{min-height:36px;padding:0 8px;font-size:13px;background:var(--surface);border-radius:8px}
 #unloaded{width:18px;height:18px}
@@ -268,6 +269,7 @@ h1,#coverage{display:none}
 .five::before{content:"";position:absolute;top:-3px;right:1px;background:#7de24b;width:12px;height:7px;border-radius:100% 0}
 .magnit{background:#e1101b;outline:2px solid #fff;outline-offset:-6px;font-size:16px}
 .lenta{background:#0753ad;color:#ffda25;font-size:26px}
+.kb{background:#278c50;color:#fff;font-size:21px}
 #showMore,.empty{display:block;width:100%;margin:10px 0;text-align:center;color:var(--dim)}
 .emptyState{margin:12px 4px;color:var(--dim)}
 #showMore{color:var(--mint);background:var(--surface);border-color:#2a5149}
