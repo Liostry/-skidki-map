@@ -36,6 +36,12 @@ small{display:block;font-size:13px;color:var(--dim);margin-top:3px}
 
 /* ---------- 2. Карта на весь экран ---------- */
 #map,.map-unavailable{background:#111b26;color:#d7e3ef}
+#nearbyButton,.nearbyStatus{position:absolute;z-index:4}
+#nearbyButton{top:calc(var(--top-reserve) + 66px);right:8px;min-height:40px;padding:6px 12px;background:#0a121df5;border:1px solid #50edaf;border-radius:10px}
+#nearbyButton[aria-pressed=true]{background:#50edaf;color:#08171d}
+.nearbyStatus{top:calc(var(--top-reserve) + 110px);right:8px;max-width:65vw;padding:4px 8px;background:#0a121ddd;color:white;border-radius:8px;font-size:12px;pointer-events:none}
+.nearbyStatus:empty{display:none}
+.userLocation{width:18px;height:18px;border:3px solid white;border-radius:50%;background:#287bff;box-shadow:0 0 0 8px #287bff55}
 .maplibregl-ctrl-top-right{top:calc(var(--tg-safe-top) + var(--top-gap) + var(--top-row) + var(--top-gap));right:calc(var(--tg-safe-right))}
 .maplibregl-ctrl-zoom{display:none!important}
 .maplibregl-ctrl-top-right .maplibregl-ctrl{margin:0 8px 0 0}

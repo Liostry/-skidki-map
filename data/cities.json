@@ -1,6 +1,23 @@
 {
   "aprelevka": "Апрелевка",
+  "chelyabinsk": "Челябинск",
+  "domodedovo": "Домодедово",
+  "ekaterinburg": "Екатеринбург",
+  "himki": "Химки",
+  "kazan": "Казань",
+  "klin": "Клин",
+  "kolomna": "Коломна",
+  "korolev": "Королёв",
+  "krasnogorsk": "Красногорск",
+  "krasnoyarsk": "Красноярск",
   "moskva": "Москва",
+  "noginsk": "Ногинск",
   "perm": "Пермь",
-  "stavropol": "Ставрополь"
+  "podolsk": "Подольск",
+  "pushkino": "Пушкино",
+  "sergiev-posad": "Сергиев Посад",
+  "serpuhov": "Серпухов",
+  "stavropol": "Ставрополь",
+  "vidnoe": "Видное",
+  "voskresensk": "Воскресенск"
 }

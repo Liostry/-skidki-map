@@ -72,6 +72,10 @@ function formatStore(row,s){
   row.title=address+' · Предложений: '+s.offer_count;
 }
 function orderStores(list){
+  if (typeof nearbyPoint !== 'undefined' && nearbyPoint && !form.elements.sort.value) {
+    list.sort((a,b) => distanceMeters(nearbyPoint,a) - distanceMeters(nearbyPoint,b));
+    return;
+  }
   const key={min_price:'min_price',price_per_liter:'min_price_per_liter',max_discount:'max_discount'}[form.elements.sort.value];
   const sortKey=key||'min_price';
   list.sort((a,b)=>a[sortKey]==null?Number(b[sortKey]!=null):b[sortKey]==null?-1:(a[sortKey]-b[sortKey])*(sortKey==='max_discount'?-1:1));

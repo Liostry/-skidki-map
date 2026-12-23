@@ -21,6 +21,40 @@ catch (error) { map = null; window.__map = null; const host = document.querySele
 
 let shops = [];
 let selected = null;
+let nearbyPoint = null;
+let userMarker = null;
+const nearbyStatus = document.createElement('div');
+nearbyStatus.className = 'nearbyStatus';
+nearbyStatus.setAttribute('role', 'status');
+nearbyStatus.setAttribute('aria-live', 'polite');
+const nearbyButton = document.createElement('button');
+nearbyButton.id = 'nearbyButton';
+nearbyButton.type = 'button';
+nearbyButton.textContent = 'Рядом';
+nearbyButton.setAttribute('aria-pressed', 'false');
+nearbyButton.onclick = () => {
+  if (nearbyPoint) {
+    nearbyPoint = null; userMarker?.remove(); userMarker = null;
+    nearbyButton.setAttribute('aria-pressed', 'false'); nearbyStatus.textContent = ''; render(); return;
+  }
+  if (!navigator.geolocation) { nearbyStatus.textContent = 'Геопозиция недоступна на этом устройстве.'; return; }
+  nearbyButton.disabled = true; nearbyStatus.textContent = 'Определяем местоположение…';
+  navigator.geolocation.getCurrentPosition(position => {
+    nearbyButton.disabled = false;
+    nearbyPoint = {lat: position.coords.latitude, lon: position.coords.longitude};
+    nearbyButton.setAttribute('aria-pressed', 'true');
+    if (map) {
+      map.easeTo({center:[nearbyPoint.lon, nearbyPoint.lat], zoom:14, duration:500});
+      const marker = document.createElement('div'); marker.className = 'userLocation'; marker.setAttribute('aria-label','Вы здесь');
+      userMarker?.remove(); userMarker = new maplibregl.Marker({element:marker}).setLngLat([nearbyPoint.lon, nearbyPoint.lat]).addTo(map);
+    }
+    nearbyStatus.textContent = 'Показаны ближайшие магазины.'; render();
+  }, error => {
+    nearbyButton.disabled = false;
+    nearbyStatus.textContent = error.code === 1 ? 'Нет доступа к геопозиции.' : error.code === 3 ? 'Не удалось определить геопозицию: превышено время ожидания.' : 'Не удалось определить геопозицию.';
+  }, {enableHighAccuracy:false, timeout:10000, maximumAge:0});
+};
+document.querySelector('#map').append(nearbyButton, nearbyStatus);
 let priceMarkers = [];
 function renderPrices() {
   priceMarkers.forEach(marker => marker.remove());
@@ -148,7 +182,14 @@ function render() {
     const offer=shop.sort_offer||shop.min_offer;
     const deal=offer?.price==null?'Цена не указана':`${offer?.name||'Товар не указан'} · ${offer?.volume_ml==null?'Объём не указан':`${offer.volume_ml} мл`} · ${offer.price} ₽${form.elements.sort.value==='price_per_liter'&&offer?.price_per_liter!=null?` · ${offer.price_per_liter} ₽/л`:''}${offer?.discount_pct?` · скидка ${offer.discount_pct}%`:''}`;
     row.textContent = `${names[shop.chain] || shop.chain || 'Сеть не указана'} · ${shop.address || shop.hint || shop.id} — ${deal} · ${shop.offer_count} предложений`;
+    if (nearbyPoint && shop.lat != null && shop.lon != null) {
+      const meters = distanceMeters(nearbyPoint, shop);
+      const label = meters < 1000 ? `${Math.round(meters / 10) * 10} м` : `${(meters / 1000).toLocaleString('ru-RU',{maximumFractionDigits:1})} км`;
+      row.dataset.distanceMeters = String(meters);
+      row.dataset.distanceLabel = label;
+    }
     formatStore(row,shop);
+    if (row.dataset.distanceLabel) row.append(document.createTextNode(` | ${row.dataset.distanceLabel}`));
     row.onclick = () => openShop(shop).catch(error => alert(error));
     results.append(row);
   }
@@ -199,6 +240,13 @@ function render() {
       window.__map = null;
     }
   }
+}
+
+function distanceMeters(origin, shop) {
+  const radians = value => value * Math.PI / 180;
+  const dLat = radians(Number(shop.lat) - origin.lat), dLon = radians(Number(shop.lon) - origin.lon);
+  const a = Math.sin(dLat/2)**2 + Math.cos(radians(origin.lat))*Math.cos(radians(Number(shop.lat)))*Math.sin(dLon/2)**2;
+  return 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
 }
 
 if (map) map.on('load', () => {
@@ -317,7 +365,10 @@ form.onreset = () => setTimeout(() => { document.querySelector('#bboxEnabled').c
 document.querySelector('#bboxEnabled').onchange=()=>load().catch(()=>{});
 if (map) map.on('moveend',()=>{ renderPrices(); if(movingFromRow){movingFromRow=false;return;} if(document.querySelector('#bboxEnabled').checked){clearTimeout(mapTimer);mapTimer=setTimeout(()=>load().catch(()=>{}),300);} });
 document.querySelectorAll('[data-volume]').forEach(button=>button.onclick=()=>{const v=Number(button.dataset.volume);form.elements.vol_min.value=v;form.elements.vol_max.value=v;});
-form.querySelectorAll('input[type="number"],input[type="checkbox"],select').forEach(input=>input.addEventListener('change',()=>load().catch(error=>{if(error.name!=='AbortError')document.querySelector('#error').textContent=error.message;})));
+form.querySelectorAll('input[type="number"],input[type="checkbox"],select').forEach(input=>input.addEventListener('change',()=>{
+  if(input.name==='sort' && nearbyPoint){nearbyPoint=null;userMarker?.remove();userMarker=null;nearbyButton.setAttribute('aria-pressed','false');nearbyStatus.textContent='';render();}
+  load().catch(error=>{if(error.name!=='AbortError')document.querySelector('#error').textContent=error.message;});
+}));
 const query = form.querySelector('[name=q]');
 const clear = document.createElement('button');
 clear.type = 'button'; clear.id = 'clearQuery'; clear.setAttribute('aria-label', 'Очистить поиск'); clear.textContent = '×';

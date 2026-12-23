@@ -85,6 +85,12 @@ small{display:block;font-size:14px;color:var(--dim);margin-top:4px}
 #updatePanel p{font-size:14px;margin:10px 0;color:var(--dim)}
 #updatePanel h2{margin-bottom:14px}
 #map,.map-unavailable{background:#111b26;color:#d7e3ef}
+#nearbyButton,.nearbyStatus{position:absolute;z-index:4}
+#nearbyButton{top:18px;left:18px;background:#0a121df5;border:1px solid #50edaf;color:#f5f8fc;border-radius:10px;padding:9px 14px}
+#nearbyButton[aria-pressed=true]{background:#50edaf;color:#08171d}
+.nearbyStatus{top:66px;left:18px;color:white;background:#0a121ddd;border-radius:8px;padding:4px 8px;pointer-events:none}
+.nearbyStatus:empty{display:none}
+.userLocation{width:18px;height:18px;border:3px solid white;border-radius:50%;background:#287bff;box-shadow:0 0 0 8px #287bff55}
 #modeBox,.home,.maplibregl-ctrl-group{background:#0a121df5;border-radius:12px;border:1px solid #374857;box-shadow:0 3px 10px #0003}
 #modeBox,.home{position:fixed;right:18px;z-index:1}
 #modeBox{top:16px;display:flex;align-items:center;padding:10px 14px;gap:12px}
