@@ -28,7 +28,7 @@
       const r = await fetch('data/cities.json');
       if (!r.ok) throw new Error('Ошибка загрузки списка городов: ' + r.status);
       const cities = await r.json();
-      return Object.entries(cities).map(([code, name]) => ({code, name, lat: null, lon: null, shops: null, status: available.has(code) ? 'ready' : 'unavailable', version: null}));
+      return Object.entries(cities).filter(([code]) => available.has(code)).map(([code, name]) => ({code, name, lat: null, lon: null, shops: null, status: 'ready', version: null}));
     },
     async openCity(code) { return {state: available.has(code) ? 'ready' : 'unavailable'}; },
     async getProgress(code) {

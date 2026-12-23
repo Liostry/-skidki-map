@@ -78,6 +78,8 @@ function show(shop) {
   detail.append(heading);
   const meta = document.createElement('p');
   meta.textContent = `${names[shop.chain] || shop.chain || ''} · ${shop.hours || 'Часы не указаны'}`;
+  const priceDate=currentSnapshotAt||cityIndex?.stamp;
+  if(priceDate)meta.textContent+=' · Цены на '+new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date(priceDate))+' · 18+';
   detail.append(meta);
   const offers = Array.isArray(shop.offers) ? shop.offers : [];
   const best=Math.max(0,...offers.map(o=>o.discount_pct||0));
@@ -302,7 +304,7 @@ function renderChips(params) {
     const title=key==='chain' ? (names[value]||value) : `${labels[key]||key}: ${key==='sort'?({min_price:'минимальная цена',price_per_liter:'цена за литр',max_discount:'скидка'}[value]||value):value}`;
     chip.append(document.createTextNode(title+' ')); const remove=document.createElement('button'); remove.type='button'; remove.textContent='×'; remove.setAttribute('aria-label','Снять фильтр '+title);
     if (facetNames[key]) chip.firstChild.textContent = `${facetNames[key]}: ${value} `;
-    remove.onclick=()=>{ if(key==='chain'){const c=form.querySelector(`[name="chain"][value="${CSS.escape(value)}"]`);if(c)c.checked=false;} else if(key==='bbox') document.querySelector('#bboxEnabled').checked=false; else {const input=form.elements.namedItem(key);if(input)input.value='';} load().catch(e=>{if(e.name!=='AbortError')throw e;}); }; chip.append(remove);host.append(chip);
+    remove.onclick=()=>{ if(Object.hasOwn(facetNames,key)){chosenFacets[key].delete(value);applyFacets();} else if(key==='chain'){const c=form.querySelector(`[name="chain"][value="${CSS.escape(value)}"]`);if(c)c.checked=false;} else if(key==='bbox') document.querySelector('#bboxEnabled').checked=false; else {const input=form.elements.namedItem(key);if(input)input.value='';} if(!Object.hasOwn(facetNames,key))load().catch(e=>{if(e.name!=='AbortError')throw e;}); }; chip.append(remove);host.append(chip);
   }
 }
 

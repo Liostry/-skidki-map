@@ -47,7 +47,7 @@ function openFacet(key){
   input.value=''; input.placeholder='Поиск · '+facetNames[key].toLowerCase();
   renderOptions();
   $('.facetOptions').scrollTop=0;
-  input.focus();
+  if(desktop)input.focus();
 }
 function syncInputs(){
   form.querySelectorAll('.facetValue').forEach(n=>n.remove());

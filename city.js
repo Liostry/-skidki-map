@@ -85,6 +85,9 @@ async function installCity(data){
   const first=!cityIndex;
   cityIndex=data;
   cityCode=data.code;
+  const date=data.stamp?new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date(data.stamp)):'нет данных';
+  const priceStamp=$('#priceStamp');
+  if(priceStamp)priceStamp.textContent='Цены на '+date+' · 18+';
   document.title=data.name+' · Карта скидок';
   $('#chooseCity').textContent=data.name+(window.packedCity?'':' ▾');
   $('#chooseCity').title=data.name;
@@ -164,6 +167,10 @@ function cityHeading(){
   const btn=document.createElement('button');
   btn.id='chooseCity';btn.type='button';btn.textContent='Москва ▾';
   if(desktop)place.replaceWith(btn);else place.after(btn);
+  const stamp=document.createElement('span');
+  stamp.id='priceStamp';
+  stamp.textContent='Цены на нет данных · 18+';
+  btn.after(stamp);
   if(!cityMode) btn.disabled=true;
 }
 async function bootCity(){
@@ -180,6 +187,7 @@ async function bootCity(){
     $('#updateStatus').textContent='Сохранённая копия города. Цены могут измениться.';
     return installCity(await decodeCity(Uint8Array.from(atob(window.packedCity),c=>c.charCodeAt(0))));
   }
+  if(window.cityService){$('#startUpdate').hidden=true;$('#updateStatus').hidden=true;}
   const exportLink=part($('#dataButton').parentNode,'a','exportLink','↓ HTML');
   exportLink.title='Скачать выбранный город одним HTML-файлом';
   const bottom=part($('#dataButton').parentNode,'div','cityBottom');

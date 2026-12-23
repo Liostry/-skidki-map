@@ -9,6 +9,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 h1{display:flex;align-items:center;gap:12px;letter-spacing:-.7px;font-size:clamp(21px,1.8vw,29px);font-weight:680;margin:21px 0 23px}
 h1 svg{color:var(--mint);width:1.28em;height:1.28em}
 h1 span{margin-left:auto;font-size:15px;letter-spacing:0;font-weight:450;border-left:1px solid var(--line);padding-left:17px}
+#priceStamp{display:inline-flex;align-items:center;margin-left:auto;padding:6px 10px;border:1px solid var(--line);border-radius:8px;color:var(--dim);font-size:13px;white-space:nowrap}
+h1{flex-wrap:wrap}
+h1 #priceStamp{flex:0 0 100%;box-sizing:border-box;margin:4px 0 0 auto;justify-content:flex-end}
 .query-wrap{display:flex;align-items:center}
 .query-wrap svg{position:absolute;left:15px;color:#c4d2df;pointer-events:none}
 input[name=q]{background:#15232f;border:1px solid #3a5164;height:52px;font-size:17px;padding:0 40px 0 46px;border-radius:11px}

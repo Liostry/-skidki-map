@@ -59,6 +59,21 @@ small{display:block;font-size:13px;color:var(--dim);margin-top:3px}
 .maplibregl-popup-anchor-left .maplibregl-popup-tip{border-right-color:var(--bg)}
 .maplibregl-popup-anchor-right .maplibregl-popup-tip{border-left-color:var(--bg)}
 .maplibregl-popup-close-button{min-height:0;width:32px;height:32px;border:0;background:none;color:var(--dim);font-size:22px}
+.facetBtn[data-facet=kind]{display:none}
+.facetPopup{position:fixed;z-index:20;left:0;right:0;bottom:0;top:auto;width:auto;max-height:min(82dvh,680px);padding:16px 16px calc(16px + var(--tg-safe-bottom));background:#101c29;border:1px solid #384b5c;border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -12px 40px #0008}
+.facetPopup:not([hidden]){display:flex;flex-direction:column}
+.facetPopup header,.facetPopup footer,.facetOptions label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.facetPopup header{font-size:19px;margin-bottom:10px}
+.facetPopup header button{border:0;background:none;font-size:24px;padding:0 6px}
+.facetPopup input[type=search]{flex:none;width:100%}
+.facetOptions{overflow:auto;overscroll-behavior:contain;margin:10px 0;min-height:0}
+.facetOptions label{min-height:44px;border-radius:6px;cursor:pointer;padding:7px 6px;margin:0;font-size:14px}
+.facetOptions span{flex:1;overflow-wrap:anywhere}
+.facetOptions small{margin:0;font-variant-numeric:tabular-nums}
+.facetPopup footer{gap:8px}
+.facetPopup footer button{flex:1}
+.facetPopup footer button:last-child{background:var(--mint);color:#08241b;font-weight:600}
+.facetPopup>small{font-size:12px;margin-top:10px}
 .tileStatus{bottom:calc(var(--sheet-closed) + var(--tg-safe-bottom) + 12px)}
 #mapWarning{top:var(--top-reserve);right:8px;left:8px;max-width:none;background:#2a2312;color:#ffd98a;border-color:#7a5a1a}
 
@@ -95,6 +110,7 @@ small{display:block;font-size:13px;color:var(--dim);margin-top:3px}
   box-shadow:0 4px 14px #02070c88;
   overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
 }
+#priceStamp{position:fixed;z-index:6;top:calc(var(--tg-safe-top) + var(--top-gap) + var(--top-row) + var(--top-gap));right:calc(8px + var(--tg-safe-right));min-height:44px;display:flex;align-items:center;padding:0 10px;color:var(--text);background:#0b131df2;border:1px solid #354658;border-radius:12px;font-size:12px;white-space:nowrap;pointer-events:none}
 
 /* ---------- 4. Нижняя панель (лист) ---------- */
 #panel{
