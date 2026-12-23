@@ -1,0 +1,320 @@
+/* AlcoMap · мобильная раскладка Telegram Mini App (до 700 px), тёмная мятная тема.
+   Подключать ПОСЛЕДНИМ, после city.css:
+   <link rel="stylesheet" href="mobile_design.css" media="(max-width:700px)">
+   desktop.css и catalog.css на телефоне не загружаются (media min-width:701px),
+   поэтому переменные и компоненты оттуда перенесены сюда копией значений.
+   Правила написаны для двух состояний DOM:
+   - сейчас: строки .result и li карточки — простой текст (app.js:66, :124 под if(desktop));
+   - после правки из mobile_notes.md: .badge/.storeInfo/.price и .cost/.offerTags/.perLiter.
+   ВАЖНО: у #panel и его предков не должно быть transform, filter, backdrop-filter,
+   contain, will-change — иначе .query-wrap (position:fixed внутри #panel) перестанет
+   держаться у верха экрана. */
+
+@media (max-width:700px){
+
+/* ---------- 1. Тема и базовые элементы ---------- */
+html,body{background:#111b26}
+body{
+  --mint:#50edaf; --bg:#0b131d; --sheet:#0e1823; --surface:#152230; --surface-2:#1b2b3b;
+  --line:#2b3a49; --dim:#b8c5d3; --text:#f5f8fc;
+  --top-row:48px;                       /* высота поля поиска */
+  --top-gap:8px;
+  --top-reserve:calc(var(--tg-safe-top) + var(--top-gap) + var(--top-row) + var(--top-gap) + 44px + var(--top-gap)); /* поиск + строка города */
+  --sheet-closed:64px;
+  color:var(--text); font:15px/1.35 "Segoe UI",Roboto,Arial,sans-serif; color-scheme:dark;
+  -webkit-tap-highlight-color:transparent;
+}
+button,input,select{font:inherit;color:inherit;border:1px solid #354658;background:var(--surface);border-radius:10px;padding:9px 12px;min-height:44px}
+button,select{cursor:pointer}
+button:active,select:active{background:#203143}
+button:disabled{opacity:.55}
+input::placeholder{color:#93a5b6}
+input[type=checkbox]{min-height:0;accent-color:var(--mint)}
+button:focus-visible,input:focus-visible,select:focus-visible,.result:focus-visible{outline:2px solid var(--mint);outline-offset:1px}
+a{color:#81d7ff}
+small{display:block;font-size:13px;color:var(--dim);margin-top:3px}
+
+/* ---------- 2. Карта на весь экран ---------- */
+#map,.map-unavailable{background:#111b26;color:#d7e3ef}
+.maplibregl-ctrl-top-right{top:calc(var(--tg-safe-top) + var(--top-gap) + var(--top-row) + var(--top-gap));right:calc(var(--tg-safe-right))}
+.maplibregl-ctrl-top-right .maplibregl-ctrl{margin:0 8px 0 0}
+.maplibregl-ctrl-group{background:#0a121df5;border-radius:12px;border:1px solid #374857;box-shadow:0 3px 10px #0003}
+.maplibregl-ctrl-group button{width:44px;height:44px;min-height:0;border-radius:0;background:transparent;border:0}
+.maplibregl-ctrl-group button+button{border-top:1px solid var(--line)}
+.maplibregl-ctrl-icon{filter:invert(1)}
+.maplibregl-ctrl-attrib-button{min-height:0;padding:0;border:0;border-radius:12px}
+.maplibregl-ctrl-attrib-button,.maplibregl-ctrl-attrib.maplibregl-compact{background-color:#e6edf4}
+/* Подписи цен на карте (.mapPrice из desktop.js) — на случай включения drawPrices на телефоне */
+.mapPrice{display:flex;align-items:center;gap:7px;min-height:0;padding:6px 10px;font:600 14px "Segoe UI",Roboto,Arial,sans-serif;color:var(--text);background:#09121ef5;border:1px solid #94a4b7;border-radius:10px;box-shadow:0 2px 9px #0008;white-space:nowrap}
+.mapPrice::before{content:"";width:10px;height:10px;background:var(--dot);border-radius:50%;box-shadow:inset 0 0 0 1px #fff3}
+.mapPrice.picked{background:var(--mint);color:#08171d;border-color:var(--mint);z-index:1}
+.mapPrice.picked::after{content:"";position:absolute;bottom:-6px;left:calc(50% - 6px);border:6px solid transparent;border-top-color:var(--mint);border-bottom:0}
+.maplibregl-ctrl-attrib,.maplibregl-ctrl-attrib a{background:#0d1620dd!important;color:#ced9e6!important}
+.maplibregl-ctrl-bottom-right,.maplibregl-ctrl-bottom-left{bottom:calc(var(--sheet-closed) + var(--tg-safe-bottom))}
+.maplibregl-popup-content{background:var(--bg);color:var(--text);padding:10px 14px;border-radius:12px;border:1px solid #384b5c;box-shadow:0 6px 24px #0008;font-weight:600}
+.maplibregl-popup-content button{width:100%;margin-top:4px;text-align:left}
+.maplibregl-popup-anchor-bottom .maplibregl-popup-tip{border-top-color:var(--bg)}
+.maplibregl-popup-anchor-top .maplibregl-popup-tip{border-bottom-color:var(--bg)}
+.maplibregl-popup-anchor-left .maplibregl-popup-tip{border-right-color:var(--bg)}
+.maplibregl-popup-anchor-right .maplibregl-popup-tip{border-left-color:var(--bg)}
+.maplibregl-popup-close-button{min-height:0;width:32px;height:32px;border:0;background:none;color:var(--dim);font-size:22px}
+.tileStatus{bottom:calc(var(--sheet-closed) + var(--tg-safe-bottom) + 12px)}
+#mapWarning{top:var(--top-reserve);right:8px;left:8px;max-width:none;background:#2a2312;color:#ffd98a;border-color:#7a5a1a}
+
+/* ---------- 3. Плавающий верх: поиск (строка 1) и город (строка 2) ---------- */
+/* .query-wrap создаётся в app.js:275, лежит внутри #panel, но фиксируется к экрану. */
+#filters .query-wrap{
+  position:fixed; z-index:6;
+  top:calc(var(--tg-safe-top) + var(--top-gap));
+  left:calc(8px + var(--tg-safe-left)); right:calc(8px + var(--tg-safe-right));
+  display:block; height:var(--top-row);
+  border-radius:14px; box-shadow:0 4px 18px #02070c88;
+}
+#filters input[name=q]{
+  width:100%; height:var(--top-row); margin:0;
+  padding:0 48px 0 44px; font-size:16px; /* 16px — iOS не зумит поле */
+  color:var(--text); background:#0b131df2; border:1px solid #3a5164; border-radius:14px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23c4d2df' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='m15 15 6 6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:14px 50%;
+}
+#filters input[name=q]:focus{border-color:var(--mint)}
+#clearQuery{
+  right:2px; width:44px; height:44px; min-height:0; padding:0;
+  border:0; background:transparent; color:#cfdeed; font-size:24px; line-height:44px;
+}
+#clearQuery[hidden]{display:none}
+
+#chooseCity{
+  position:fixed; z-index:6;
+  top:calc(var(--tg-safe-top) + var(--top-gap) + var(--top-row) + var(--top-gap));
+  left:calc(8px + var(--tg-safe-left));
+  max-width:min(60vw,260px); min-height:44px; height:44px; padding:0 14px;
+  font:600 15px "Segoe UI",Roboto,Arial,sans-serif;
+  color:#75efbf; background:#0f2a25f2; border:1px solid #2a5149; border-radius:22px;
+  box-shadow:0 4px 14px #02070c88;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+
+/* ---------- 4. Нижняя панель (лист) ---------- */
+#panel{
+  position:fixed; left:0; right:0; bottom:0; width:100%;
+  height:calc(var(--sheet-closed) + var(--tg-safe-bottom));
+  padding:0 calc(12px + var(--tg-safe-right)) var(--tg-safe-bottom) calc(12px + var(--tg-safe-left));
+  background:var(--sheet); color:var(--text);
+  border:1px solid #293645; border-bottom:0; border-radius:18px 18px 0 0;
+  box-shadow:0 -8px 30px #02070caa;
+  transition:height .22s ease;
+}
+#panel.open{height:min(calc(var(--tg-vh) * .45 + var(--tg-safe-bottom)),calc(var(--tg-vh) - var(--top-reserve)))}
+#panel.show-filters{
+  height:min(calc(var(--tg-vh) * .85 + var(--tg-safe-bottom)),calc(var(--tg-vh) - var(--top-reserve)));
+  padding-top:0; overflow-y:auto; overscroll-behavior:contain;
+}
+/* Ручка: вся верхняя полоса 56 px — цель касания. Счётчик: #panelCount (см. notes). */
+#panelHandle{
+  position:relative; display:flex; align-items:center; justify-content:center; gap:8px;
+  flex:none; width:100%; height:48px; min-height:44px; margin:0; padding:12px 0 0;
+  border:0; border-radius:0; background:transparent; color:var(--dim);
+  font-size:0; line-height:1; /* прячет «☰», текст счётчика ниже */
+}
+#panelHandle::before{content:"";position:absolute;top:8px;left:calc(50% - 20px);width:40px;height:4px;border-radius:2px;background:#4a5d70}
+#panelHandle #panelCount{font-size:15px;font-weight:650;color:var(--text)}
+#panelHandle #panelCount b,#panelHandle #panelCount span{font-size:13px;font-weight:600;color:var(--mint);background:#12352f;border-radius:8px;padding:2px 8px;margin-left:6px}
+#panel.show-filters #panelHandle{position:sticky;top:0;z-index:5;background:var(--sheet)}
+
+.panel-search{position:relative;top:auto;z-index:4;padding:0;background:transparent}
+#panel.show-filters .panel-search{position:static}
+h1,#coverage{display:none}
+#filters{display:flex;flex-direction:column;background:transparent}
+
+/* Вкладки «Список / Фильтры» — сегментный переключатель */
+.mobile-tabs{order:0;display:flex;gap:4px;margin:0 0 10px;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+.mobile-tabs button{flex:1;min-height:40px;padding:6px;border:0;border-radius:9px;background:transparent;color:var(--dim);font-weight:600}
+#panel:not(.open):not(.show-filters) .mobile-tabs{visibility:hidden} /* закрытый лист: только ручка и счётчик */
+.mobile-tabs button.active{background:var(--surface-2);color:var(--mint);font-weight:650;box-shadow:inset 0 0 0 1px #358a76}
+
+/* Найти/Сбросить — только во вкладке фильтров, прилипают к низу листа */
+.actions{display:none}
+#panel.show-filters .actions{
+  order:2; display:flex; gap:8px; position:sticky; bottom:0; z-index:3; height:auto;
+  margin:8px -12px 0; padding:10px 12px calc(10px + var(--tg-safe-bottom));
+  background:linear-gradient(#0e182300,var(--sheet) 18%); border-top:1px solid var(--line);
+}
+#panel.show-filters .actions button{flex:1;height:48px;padding:0 10px;font-weight:650}
+.actions button[type=submit],#startUpdate{background:var(--mint);color:#09221c;border-color:var(--mint);font-weight:650}
+
+/* Фильтры */
+#advanced{display:none;order:1;border:0;margin:0;padding:0;max-height:none}
+#panel.show-filters #advanced{display:block;max-height:none;overflow:visible}
+#advanced summary{display:flex;align-items:center;min-height:44px;padding:0 4px;font-weight:650;color:var(--text);cursor:pointer;list-style:none}
+#advanced summary::-webkit-details-marker{display:none}
+#advanced summary::after{content:"";margin-left:auto;width:8px;height:8px;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(45deg)}
+#advanced[open] summary::after{transform:rotate(-135deg)}
+#advanced label{
+  display:inline-flex; flex-direction:column; gap:4px; vertical-align:top;
+  width:calc(50% - 6px); margin:0 0 10px; font-size:13px; color:var(--dim);
+} /* промежуток между колонками даёт пробел между inline-элементами в разметке */
+#advanced label input[type=number],#advanced select{width:100%;height:44px;padding:0 10px;color:var(--text);background:var(--surface);border:1px solid #354658;border-radius:10px}
+#advanced label:has(select){width:100%}
+#advanced fieldset{max-height:none;margin:6px 0 10px;padding:8px 0 0;border:0;border-top:1px solid var(--line)}
+#advanced legend{padding:0 4px 6px;font-size:13px;color:var(--dim)}
+#chains{display:flex;flex-wrap:wrap;gap:8px}
+#chains label{display:inline-flex;flex-direction:row;align-items:center;gap:8px;width:auto;margin:0;min-height:44px;padding:0 14px;border:1px solid #354658;border-radius:22px;background:var(--surface);color:var(--text);font-size:14px}
+#chains label:has(input:checked){border-color:#3c947c;background:#12352f;color:var(--mint)}
+#chains input{width:18px;height:18px}
+#volumeQuick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 8px}
+#volumeQuick span{width:100%;font-size:13px;color:var(--dim)}
+#volumeQuick button{margin:0;min-height:40px;padding:0 12px;font-size:14px;border-radius:20px}
+
+/* Блок обновления данных (во вкладке фильтров) */
+#updatePanel{display:none;border:0}
+#panel.show-filters #updatePanel{display:block;max-height:none;overflow:visible;margin:12px 0 0;padding:14px;background:#101c29;border:1px solid #384b5c;border-radius:14px}
+#updatePanel h2{font-size:16px;margin:0 0 10px}
+#updatePanel p{font-size:13px;margin:6px 0;color:var(--dim)}
+#updateErrors,#error{color:#ffa3a7}
+#startUpdate,#resumeUpdate{width:100%}
+#dataButton{width:100%;min-height:44px;background:transparent;color:var(--dim);border:0;border-top:1px solid var(--line);border-radius:0;text-align:left;padding:10px 4px}
+.cityBottom{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);margin-top:10px}
+.cityBottom #dataButton{flex:1;border:0}
+.exportLink{display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0 12px;background:#12332c;color:#80f4cb;border:1px solid #295d4e;border-radius:10px;text-decoration:none;font-size:14px;font-weight:650}
+.exportLink[hidden]{display:none}
+.origin{display:flex;align-items:center;min-height:44px;color:#81d7ff;font-size:13px}
+
+/* ---------- 5. Список магазинов (как на широком экране) ---------- */
+#listPane{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;position:relative}
+#panel.show-filters #listPane{display:none}
+/* «В границах карты» справа в одной строке с легендой: экономит 44 px высоты списка */
+#bboxLabel{position:static;z-index:1;padding-left:10px;background:var(--sheet);display:flex;align-items:center;justify-content:flex-end;gap:8px;min-height:40px;margin:0;color:var(--dim);font-size:14px;cursor:pointer;width:100%}
+#bboxEnabled{appearance:none;-webkit-appearance:none;flex:none;cursor:pointer;background:#394858;border:0;width:40px;height:24px;min-height:0;border-radius:12px;padding:3px;margin:0}
+#bboxEnabled::before{display:block;content:"";width:18px;height:18px;background:#fff;border-radius:50%;transition:transform .15s}
+#bboxEnabled:checked{background:var(--mint)}
+#bboxEnabled:checked::before{transform:translateX(16px);background:#0d1d23}
+#error{margin:4px 0}
+#error:empty{display:none}
+/* первые строки списка (чипы, легенда) оставляют справа место под «В границах карты» */
+#chips,.netLegend,#listPane>div:has(#color-mode){margin-right:0!important;min-height:40px}
+#chips{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;overflow-x:auto;flex:none;margin:0 0 8px;max-height:none;scrollbar-width:none}
+#chips:empty{display:none}
+.chip{display:inline-flex;align-items:center;flex:none;background:#163b35;color:#a6f7d8;border-radius:16px;padding:2px 4px 2px 10px;font-size:13px;white-space:nowrap}
+.chip button{min-height:32px;min-width:32px;padding:0;border:0;background:transparent;color:inherit}
+
+/* Легенда сетей. Основной селектор .netLegend (см. notes), запасной — по #color-mode. */
+.netLegend,#listPane>div:has(#color-mode){
+  display:flex; flex-wrap:nowrap; align-items:center; gap:12px; flex:none;
+  overflow-x:auto; scrollbar-width:none; margin:0 0 6px; padding:2px 0 6px;
+  font-size:13px; color:var(--dim); white-space:nowrap;
+}
+.netLegend b,#listPane>div:has(#color-mode)>b{display:none}
+/* Инлайн-цвета светлой темы заменены на палитру desktop.js (palette) */
+.netLegend>span:nth-of-type(1),#listPane>div:has(#color-mode)>span:nth-of-type(1){color:#ff676b!important}
+.netLegend>span:nth-of-type(2),#listPane>div:has(#color-mode)>span:nth-of-type(2){color:#ff941f!important}
+.netLegend>span:nth-of-type(3),#listPane>div:has(#color-mode)>span:nth-of-type(3){color:#429aff!important}
+.netLegend>span:nth-of-type(4),#listPane>div:has(#color-mode)>span:nth-of-type(4){color:#9099a8!important}
+.netLegend label,#listPane>div:has(#color-mode) label{display:inline-flex;align-items:center;gap:6px;margin:0;flex:none}
+#color-mode{min-height:36px;padding:0 8px;font-size:13px;background:var(--surface);border-radius:8px}
+#unloaded{width:18px;height:18px}
+
+#counts{display:none}             /* длинная фраза; короткий счётчик — #panelCount в ручке */
+#results{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -6px;padding:0 4px 8px 6px;-webkit-overflow-scrolling:touch}
+
+.result{
+  position:relative; display:flex; align-items:center; gap:12px; width:100%;
+  min-height:68px; margin:0; padding:10px 8px;
+  text-align:left; color:var(--text); background:transparent;
+  border:1px solid transparent; border-radius:10px; font-size:14px; line-height:1.35;
+}
+.result:not(.selected)::after{content:"";position:absolute;bottom:-1px;left:10px;right:10px;height:1px;background:var(--line)}
+.result:hover,.result:active{background:#152536}
+.result.selected{background:linear-gradient(110deg,#11362f,#102b29);border:1px solid var(--mint)}
+/* Текущий DOM (простой текст): ограничить двумя строками */
+.result:not(:has(.storeInfo)){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:56px}
+/* DOM после formatStore */
+.storeInfo{min-width:0;flex:1}
+.result strong,.price strong{display:block;font-size:15px;font-weight:650}
+.storeInfo small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.price{margin-left:auto;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.price small{font-size:12px}
+.badge{width:36px;height:36px;display:grid;place-items:center;flex:none;font:bold 22px Arial,sans-serif;border-radius:10px;background:#394c62;color:#fff}
+.five{background:#d71b21;font-style:italic;border:1px solid #fff;border-radius:50%;position:relative}
+.five::before{content:"";position:absolute;top:-3px;right:1px;background:#7de24b;width:12px;height:7px;border-radius:100% 0}
+.magnit{background:#e1101b;outline:2px solid #fff;outline-offset:-6px;font-size:16px}
+.lenta{background:#0753ad;color:#ffda25;font-size:26px}
+#showMore,.empty{display:block;width:100%;margin:10px 0;text-align:center;color:var(--dim)}
+.emptyState{margin:12px 4px;color:var(--dim)}
+#showMore{color:var(--mint);background:var(--surface);border-color:#2a5149}
+
+/* ---------- 6. Карточка магазина — нижний лист на весь экран ---------- */
+dialog#card{
+  position:fixed; inset:auto 0 0 0; margin:0;
+  width:100%; max-width:100%; height:calc(var(--tg-vh) - var(--tg-safe-top) - 8px);
+  max-height:calc(var(--tg-vh) - var(--tg-safe-top) - 8px);
+  padding:0; overflow:hidden;
+  color:var(--text); background:var(--sheet);
+  border:1px solid #384b5c; border-bottom:0; border-radius:18px 18px 0 0;
+  box-shadow:0 -12px 50px #0009;
+}
+dialog#card[open]{display:flex;flex-direction:column;animation:sheetUp .24s ease-out}
+dialog#card::backdrop{background:#030910b3}
+/* Ручка листа (декор) */
+dialog#card::before{content:"";flex:none;align-self:center;width:40px;height:4px;margin:8px 0 0;border-radius:2px;background:#4a5d70}
+/* Кнопка закрытия: в DOM текст «Закрыть», показываем «×» крупно; BackButton Telegram закрывает тот же диалог */
+#close{
+  position:absolute; top:12px; right:calc(12px + var(--tg-safe-right)); z-index:2;
+  width:44px; height:44px; min-height:44px; padding:0; margin:0; float:none;
+  border:1px solid #384b5c; border-radius:50%; background:#233344; color:var(--text);
+  font-size:0; line-height:0;
+}
+#close::after{content:"×";font-size:26px;line-height:42px}
+#detail{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px calc(14px + var(--tg-safe-right)) calc(16px + var(--tg-safe-bottom)) calc(14px + var(--tg-safe-left))}
+#detail h2{position:sticky;top:0;z-index:1;margin:0 -14px;padding:12px 66px 6px 14px;font-size:20px;line-height:1.25;background:var(--sheet)}
+#detail>p{margin:4px 0 10px;color:var(--dim);font-size:14px}
+#detail ul{margin:0;padding:0;list-style:none;clear:both}
+
+/* Плитка предложения: цветная полоса по виду товара (--h из compactOffer, иначе 210) */
+#detail li{
+  margin:6px 0; padding:9px 12px;
+  border:0; border-left:3px solid hsl(var(--h,210) 61% 64%); border-radius:8px;
+  background:linear-gradient(90deg,hsl(var(--h,210) 26% 17%),#14202c 70%);
+  color:#c4d2e0; font-size:13px; line-height:1.4;
+}
+#detail li:active{background:hsl(var(--h,210) 34% 21%)}
+#detail a{color:var(--text);text-decoration:none;font-weight:550}
+#detail a:not([href]){color:var(--text)}
+/* Текущий DOM (ссылка + текст): название отдельной строкой */
+#detail li:not(:has(.cost)) a{display:block;font-size:14px;margin-bottom:2px}
+/* DOM после compactOffer: сетка «название | цена» / «теги | ₽/л» */
+#detail li:has(.cost){display:grid;grid-template-columns:minmax(0,1fr) max-content;grid-template-rows:auto auto;gap:3px 12px;align-items:start}
+#detail li:has(.cost) a{grid-column:1;grid-row:1;font-size:14px;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal}
+#detail .cost{grid-column:2;grid-row:1;display:flex;align-items:baseline;justify-content:flex-end;gap:8px;font-size:15px;white-space:nowrap}
+.cost strong,.perLiter{font-variant-numeric:tabular-nums}
+.cost .saving,.saving{color:#60f2af;font-weight:650;font-size:13px}
+.offerTags{grid-column:1;grid-row:2;display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12px;color:#c4d2e0;white-space:normal}
+.offerTags span{margin:0}
+.offerTags .kind{color:hsl(var(--h,210) 88% 81%);font-weight:600}
+.offerTags .volume{color:#95dcff}
+.offerTags .strength{color:#ffcf80}
+.perLiter{grid-column:2;grid-row:2;text-align:right;font-size:12px;color:#c4d2e0;white-space:nowrap}
+
+/* ---------- 7. Выбор города (dialog.cities) — тоже нижний лист ---------- */
+dialog.cities{
+  position:fixed; inset:auto 0 0 0; margin:0; width:100%; max-width:100%;
+  max-height:calc(var(--tg-vh) - var(--tg-safe-top) - 24px);
+  padding:16px calc(16px + var(--tg-safe-right)) calc(16px + var(--tg-safe-bottom)) calc(16px + var(--tg-safe-left));
+  border-radius:18px 18px 0 0; border-bottom:0;
+}
+dialog.cities[open]{animation:sheetUp .24s ease-out}
+dialog.cities::backdrop{background:#030910b3}
+.cities header button{width:44px;height:44px;min-height:44px;padding:0}
+.cities input{height:48px;font-size:16px}
+.cityList{height:auto;max-height:min(440px,55vh)}
+.cityList button{min-height:48px;border-radius:0}
+
+/* Клавиатура открыта: лист фильтров не выше видимой области */
+body:has(input:focus-visible) #panel.show-filters{max-height:calc(var(--tg-vh) - var(--top-reserve))}
+
+}
+
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+@media (max-width:700px) and (prefers-reduced-motion:reduce){
+  #panel,dialog#card[open],dialog.cities[open]{transition:none;animation:none}
+}

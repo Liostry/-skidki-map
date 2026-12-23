@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Карта скидок</title>
+  <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="desktop.css?v=22osm" media="(min-width:701px)">
+  <link rel="stylesheet" href="catalog.css" media="(min-width:701px)">
+  <link rel="stylesheet" href="city.css">
+  <link rel="stylesheet" href="mobile_design.css" media="(max-width:700px)">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <aside id="panel">
+    <button id="panelHandle" type="button" aria-label="Свернуть или развернуть панель" aria-expanded="false">☰ <span id="panelCount">Магазины <b>0</b></span></button>
+    <div class="panel-search">
+      <h1>Карта скидок</h1>
+      <form id="filters">
+        <input name="q" placeholder="Название товара" aria-label="Название товара" enterkeyhint="search">
+        <div class="actions"><button type="submit">Найти</button><button type="reset">Сбросить</button></div>
+        <div class="mobile-tabs" role="tablist"><button id="tabList" type="button" class="active" role="tab" aria-selected="true">Список</button><button id="tabFilters" type="button" role="tab" aria-selected="false">Фильтры</button></div>
+        <details id="advanced"><summary>Расширенные фильтры</summary>
+          <label>Скидка от, % <input name="min_discount" type="number" min="0"></label>
+          <label>Скидка до, % <input name="max_discount" type="number" min="0"></label>
+          <label>Цена от, ₽ <input name="min_price" type="number" min="0"></label>
+          <label>Цена до, ₽ <input name="max_price" type="number" min="0"></label>
+          <label>Объём от, мл <input name="vol_min" type="number" min="0"></label>
+          <label>Объём до, мл <input name="vol_max" type="number" min="0"></label>
+          <label>Крепость от, % <input name="abv_min" type="number" min="0" max="100" step="any"></label>
+          <label>Крепость до, % <input name="abv_max" type="number" min="0" max="100" step="any"></label>
+          <label>Цена за литр до, ₽ <input name="ppl_max" type="number" min="0"></label>
+          <label>Сортировка <select name="sort"><option value="">По умолчанию</option><option value="min_price">По минимальной цене</option><option value="price_per_liter">По цене за литр</option><option value="max_discount">По скидке</option></select></label>
+          <fieldset><legend>Сети</legend><div id="chains"></div></fieldset>
+          <div id="volumeQuick"><span>Быстрый объём:</span> <button type="button" data-volume="330">0,33 л</button><button type="button" data-volume="500">0,5 л</button><button type="button" data-volume="700">0,7 л</button><button type="button" data-volume="750">0,75 л</button><button type="button" data-volume="1000">1 л</button></div>
+        </details>
+      </form>
+      <section id="updatePanel" aria-labelledby="updateTitle">
+        <h2 id="updateTitle">Обновление данных</h2>
+        <button id="startUpdate" type="button">Обновить данные</button>
+        <button id="resumeUpdate" type="button" hidden>Продолжить</button>
+        <p id="updateStatus" aria-live="polite">Проверка состояния…</p>
+        <p id="updateLastSuccess"></p>
+        <p id="stamp"></p>
+        <p id="updateErrors"></p>
+        <div><button id="dataButton" type="button">Данные города</button></div>
+      </section>
+      <p id="coverage">Загрузка…</p>
+    </div>
+    <section id="listPane"><label id="bboxLabel"><input id="bboxEnabled" type="checkbox"> В границах карты</label><p id="error" role="alert"></p><div id="chips"></div><p id="counts"></p><div id="results"></div></section>
+  </aside>
+  <main id="map"></main>
+  <div id="cityStatus" role="status" aria-live="polite" hidden></div>
+  <dialog id="card"><button id="close">Закрыть</button><div id="detail"></div></dialog>
+  <script src="vendor/maplibre/maplibre-gl.js"></script>
+  <script src="catalog.js"></script>
+  <script src="legacy-index.js?v=3"></script>
+  <script src="data-source.js"></script>
+  <script src="local-source.js"></script>
+  <script src="city.js"></script>
+  <script src="desktop.js?v=3"></script>
+  <script src="app.js"></script>
+  <script src="telegram-ui.js"></script>
+  <script>
+    const panel=document.querySelector('#panel');
+    document.querySelector('#panelHandle').onclick=()=>{const closing=panel.classList.contains('open');panel.classList.toggle('open');if(closing){panel.classList.remove('show-filters');document.querySelector('#tabList').click()}document.querySelector('#panelHandle').setAttribute('aria-expanded',panel.classList.contains('open'))};
+    document.querySelector('#tabList').onclick=()=>{panel.classList.remove('show-filters');document.querySelector('#tabList').classList.add('active');document.querySelector('#tabList').setAttribute('aria-selected','true');document.querySelector('#tabFilters').classList.remove('active');document.querySelector('#tabFilters').setAttribute('aria-selected','false')};
+    document.querySelector('#tabFilters').onclick=()=>{panel.classList.add('open','show-filters');document.querySelector('#advanced').open=true;document.querySelector('#panelHandle').setAttribute('aria-expanded','true');document.querySelector('#tabFilters').classList.add('active');document.querySelector('#tabFilters').setAttribute('aria-selected','true');document.querySelector('#tabList').classList.remove('active');document.querySelector('#tabList').setAttribute('aria-selected','false')};
+  </script>
+</body>
+</html>
